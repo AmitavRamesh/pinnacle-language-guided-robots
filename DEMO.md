@@ -24,18 +24,32 @@ The first run of `helipad`, `orange` or `arm` downloads the models (YOLO-World ~
 ## 2. Running the demo
 
 ```powershell
-python demo.py              # menu: pick 1–6
-python demo.py helipad      # or run one scenario directly
+python demo.py              # menu — everything is in here, no flags needed
 ```
 
-| # | Command | What the reviewer sees | ≈ time |
-|---|---|---|---|
-| 1 | `python demo.py orange` | Drone searches a room with look-alike objects (orange ball, cube, apple, lemon), verifies the real orange, stops 0.45 m away | 30 s |
-| 2 | `python demo.py hidden --robot ground` | **Ground robot**, same code: orange hidden behind a wall, explores, finds it | 30 s |
-| 3 | `python demo.py helipad` | Drone surveys at 1.6 m, flies to the nearest pad, tilts camera straight down, **rejects an X decoy**, moves to the next pad, lands on the H | 40 s |
-| 4 | `python demo.py memory --seed 1` | House with 4 rooms: find 3 objects, then 3 more. Console shows "memory has it → go directly" for the second mission | 60–90 s |
-| 5 | `python demo.py arm` | Franka arm picks the orange, ignores the orange ball and cube | 20 s |
-| 6 | `python demo.py fly` | **Reviewer flies the drone with the keyboard**; the safety filter stops crashes; `x` cuts the link → hover → land | free |
+```
+  1. DRONE  Find the orange among look-alike objects
+  2. DRONE  Find an orange hidden behind a wall
+  3. DRONE  Find the nearest helipad among decoys and land
+  4. DRONE  House: find 3 objects, then 3 more (memory)
+  5. ROVER  Find the orange among look-alike objects
+  6. ROVER  Find an orange hidden behind a wall
+  7. ROVER  House: find 3 objects, then 3 more (memory)
+  8. ARM    Pick up the orange among look-alikes
+  9. YOU    Fly the drone yourself with the keyboard
+```
+
+| Menu | What the reviewer sees | ≈ time |
+|---|---|---|
+| 1 | Drone searches a room with look-alikes (orange ball, cube, apple, lemon), verifies the real orange, stops 0.45 m away | 30 s |
+| 2 | Drone explores around a wall to find a hidden orange | 40 s |
+| 3 | Drone surveys at 1.6 m, flies to the nearest pad, tilts the camera straight down, **rejects an X decoy**, lands on the H | 40 s |
+| 4 | House with 4 rooms: second mission goes straight to remembered objects ("memory has it → go directly") | 60–90 s |
+| 5–7 | **Rover** (Husky) doing the same tasks with the same code — only the adapter differs | 20–90 s |
+| 8 | Franka arm picks the orange, ignores the orange ball, cube and lemon | 20 s |
+| 9 | **Reviewer flies the drone**; the safety filter stops crashes; `x` cuts the link → hover → land | free |
+
+Direct commands (same scenarios, with options): `python demo.py helipad`, `python demo.py hidden --robot ground`, `python demo.py arm`.
 
 Useful options:
 - `--perception hsv` → show a **failure case**: colour-only perception flies to the orange ball (`python demo.py orange --perception hsv`).
@@ -58,7 +72,7 @@ The console prints every decision: subtask start, state changes (`SPIN → EXPLO
 2. **`orange` (1 min):** point at the labelled detections and the stop at 0.45 m.
 3. **`orange --perception hsv` (1 min):** same scene, colour-only → wrong object. *This is why we verify with a VLM.*
 4. **`helipad` (1.5 min):** the decoy rejection is the highlight — explain *active perception* (change the viewpoint to make the decision easy).
-5. **`hidden --robot ground` (1 min):** same brain, different body — only the adapter changed.
+5. **Menu 6, rover (1 min):** same brain, different body — only the adapter changed.
 6. **`memory --seed 1` (1.5 min):** second mission goes straight to remembered objects (−35 % mission time in the experiments).
 7. **`arm` (1 min):** third embodiment.
 8. **`fly` (1 min):** let the reviewer try to crash into a pillar; the safety filter prevents it.

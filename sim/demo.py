@@ -172,11 +172,23 @@ def main():
     a = ap.parse_args()
     choice = a.scenario
     if choice is None:
+        menu = [("DRONE", "orange", "drone", "Find the orange among look-alike objects"),
+                ("DRONE", "hidden", "drone", "Find an orange hidden behind a wall"),
+                ("DRONE", "helipad", "drone", "Find the nearest helipad among decoys and land"),
+                ("DRONE", "memory", "drone", "House: find 3 objects, then 3 more (memory)"),
+                ("ROVER", "orange", "ground", "Find the orange among look-alike objects"),
+                ("ROVER", "hidden", "ground", "Find an orange hidden behind a wall"),
+                ("ROVER", "memory", "ground", "House: find 3 objects, then 3 more (memory)"),
+                ("ARM", "arm", None, "Pick up the orange among look-alikes"),
+                ("YOU", "fly", None, "Fly the drone yourself with the keyboard")]
         print("\nPINNACLE — live simulation demo\n")
-        menu = list(SCENARIOS) + ["fly"]
-        for i, k in enumerate(menu, 1):
-            print(f"  {i}. {k:8s} {SCENARIOS[k][2] if k in SCENARIOS else 'Fly the drone yourself (keyboard)'}")
-        choice = menu[int(input("\nchoose 1-6: ")) - 1]
+        for i, (who, _, _, d) in enumerate(menu, 1):
+            print(f"  {i}. {who:6s} {d}")
+        sel = menu[int(input(f"\nchoose 1-{len(menu)}: ")) - 1]
+        choice = sel[1]
+        a.robot = a.robot or sel[2]
+        if choice == "memory" and a.seed == 0:
+            a.seed = 1  # the layout used in the report figures
     if choice == "fly":
         import subprocess
         subprocess.run([sys.executable, str(ROOT / "fly.py"), "--scenario", "T4", "--seed", str(a.seed)])
